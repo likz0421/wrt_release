@@ -28,6 +28,9 @@ jobs:
         with:
           ref: 💥
           fetch-depth: 0
+          # 必须用 PAT：GITHUB_TOKEN(GitHub App) 无权推送对 .github/workflows/*.yml
+          # 的改动，上游一旦修改 workflow 文件 push 会被拒（workflows permission）。
+          token: ${{ secrets.SYNC_PAT }}
 
       - name: Merge upstream (keep our customizations)
         id: sync

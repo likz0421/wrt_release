@@ -1,12 +1,14 @@
 name: Daily Sync & Build (2004-du)
 run-name: Daily Sync & Build - lk_h3c_hm2004_du
 
-# 每天北京时间 00:00（= UTC 16:00）自动同步上游并编译 2004-du。
+# 每天北京时间 00:17（= UTC 16:17）自动同步上游并编译 2004-du。
+# 用 17 分而非整点：避开 GitHub schedule 整点调度高峰（实测整点会被延迟数小时），
+# 并给上游常在 UTC 16:01 左右推送的提交留出缓冲。
 # 同步策略：git merge -X ours —— 吸收上游非冲突改动，冲突时保留本 fork 的定制
 # （honk 替换、删除插件、7dollar 主题、CI 修复等）。
 on:
   schedule:
-    - cron: "0 16 * * *"
+    - cron: "17 16 * * *"
   workflow_dispatch: {}
 
 permissions:

@@ -29,7 +29,7 @@
     "vm_images",
     "portweaver_lite",
     "openssh_sftp_server",
-    "luci_app_honk"
+    "luci_app_honk_kenzok8"
   ],
   "disable_recipes": []
 }

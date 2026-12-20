@@ -48,6 +48,11 @@ on:
         required: false
         description: Ophub board, platform, or underscore-separated boards
         default: bdy-g98
+      checkout_ref:
+        type: string
+        required: false
+        description: Optional Git branch, tag, or commit to build
+        default: ""
   workflow_call:
     inputs:
       model:

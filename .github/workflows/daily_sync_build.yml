@@ -49,12 +49,30 @@ jobs:
 
           # -X ours: auto-resolve conflicting hunks in favor of this fork's
           # customizations, while still taking non-conflicting upstream changes.
+          # Rename/delete conflicts (e.g. upstream moves a file we deleted) are
+          # NOT auto-resolved by -X ours, so handle them explicitly below by
+          # keeping this fork's deletion / version.
           if git merge -X ours --no-edit upstream/💥; then
             echo "merge succeeded"
           else
-            echo "::error::merge failed even with -X ours; aborting"
-            git merge --abort || true
-            exit 1
+            echo "::warning::-X ours left conflicts; resolving by keeping fork customizations"
+            while IFS= read -r path; do
+              [ -z "$path" ] && continue
+              echo "resolve conflict (keep ours): $path"
+              if git cat-file -e "HEAD:$path" 2>/dev/null; then
+                git checkout --ours -- "$path" && git add -- "$path"
+              else
+                # upstream renamed a file we intentionally deleted -> keep deletion
+                git rm -f -- "$path" || git rm --cached -- "$path" || true
+              fi
+            done <<< "$(git diff --name-only --diff-filter=U)"
+            if [ -n "$(git diff --name-only --diff-filter=U)" ]; then
+              echo "::error::unresolved conflicts remain; aborting"
+              git merge --abort || true
+              exit 1
+            fi
+            git commit --no-edit
+            echo "merge succeeded (conflicts resolved keeping ours)"
           fi
 
           NEW_SHA=$(git rev-parse HEAD)

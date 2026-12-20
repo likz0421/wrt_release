@@ -88,7 +88,8 @@ GitHub Actions 的手动构建也提供 `add_fragments` 与 `remove_fragments` �
 | 京东云 | 百里 / AX6000 | `jdcloud_ax6000_immwrt` |
 | 阿里云 | AP8220 | `aliyun_ap8220_immwrt` |
 | 阿里云 | AP8220 - LiBwrt | `aliyun_ap8220_libwrt` |
-| Linksys | MX4200v1、MX4200v2、MX4300 | `linksys_mx4x00_libwrt` |
+| Linksys | MX4200v1、MX4200v2、MX4300、HomeWRK（PPE+NSS） | `linksys_mx4x00_immwrt` |
+| Linksys | MX4200v1、MX4200v2、MX4300、HomeWRK - LiBwrt | `linksys_mx4x00_libwrt` |
 | Link | NN6000v2 | `link_nn6000v2_immwrt` |
 | 奇虎 | 360v6 | `qihoo_360v6_immwrt` |
 | 红米 | AX5 | `redmi_ax5_immwrt` |
@@ -102,6 +103,8 @@ GitHub Actions 的手动构建也提供 `add_fragments` 与 `remove_fragments` �
 | Gemtek | W1701K | `gemtek_w1701k_immwrt` |
 | SuperGateway | S20M | `supergateway_s20m_immwrt` |
 | Nokia | XG-040G-MD UBI | `nokia_040g_immwrt` |
+| Philips / SY | LY1800、Y6010 - LiBwrt | `philips_ly1800_libwrt` |
+| ZTE | ZXHN F7015TV3（电信版）- ZWRT | `zte_zx27913x_zwrt` |
 | x86 | X64 | `x64_immwrt` |
 
 示例：
@@ -123,14 +126,16 @@ GitHub Actions 的手动构建也提供 `add_fragments` 与 `remove_fragments` �
 
 构建时会按顺序组合配置：
 
-1. 设备专用 `.config`
-2. `compile_base.config`
-3. `wrt_core/deconfig/fragments/<name>.config` 中的有效配置片段
+1. `wrt_core/deconfig/common/compile_base.config`（始终生效，不可作为 fragment 名传入或移除）
+2. 设备专用 `.config`（可按需用 `=n` 覆盖 `compile_base.config` 中的单项配置）
+3. `wrt_core/deconfig/common/<name>.config` 中的有效配置片段
 
 默认片段由 `compilecfg/*.ini` 的 `CONFIG_FRAGMENTS` 指定：
 
 - 所有设备默认包含 `proxy`。
-- IPQ60xx / IPQ807x 设备默认额外包含 `nss`。
+- IPQ60xx / IPQ807x 设备默认额外包含 `nss`（LiBwrt 纯 NSS）或 `nssppe`（VIKINGYFY ImmortalWrt 有线 PPE + 无线 NSS）。
+- 具备 USB 接口的设备默认包含 `usb`（包含 USB 驱动、工具、外置文件系统及挂载包，以及磁盘/共享管理包）。
+- 具备 eMMC 存储的设备默认包含 `emmc`（包含 `luci-app-emmc-health`、`luci-app-quickfile` 及共享磁盘/共享管理包；外置文件系统挂载包仅显式维护在 `usb.config`）。
 - 只有已显式选择 Dockerman 或明确适合运行 Docker 的设备默认包含 `docker_deps`，用于预置手动安装 Docker 所需的运行依赖，避免 NAND 空间紧张或无 USB 设备被默认加入 Docker 依赖。
 
 `ADD_CONFIG_FRAGMENTS` 会在默认片段后追加，`REMOVE_CONFIG_FRAGMENTS` 会从最终片段中移除对应配置片段。移除只表示“不追加这个 fragment”，不会反向修改设备 `.config` 或 `compile_base.config` 中已经写明的配置。
@@ -143,6 +148,8 @@ GitHub Actions 的手动构建也提供 `add_fragments` 与 `remove_fragments` �
 https://github.com/kenzok8/small-package.git
 ```
 
+AdGuardHome LuCI 和 TCPing 直接从各自指定仓库同步，不再先取 small-package 再覆盖。AdGuardHome 保留浅克隆 Git 元数据，供 LuCI 生成版本；CUPS 依赖修正在最终 feeds 索引更新前完成。
+
 相关增删和同步逻辑位于 `wrt_core/update.sh` 编排的 `wrt_core/modules/` 静态阶段。配置片段只选择 Kconfig，不负责 clone 仓库、修改 feeds 或安装 feeds。
 
 ## 8. 项目结构说明
@@ -151,7 +158,7 @@ https://github.com/kenzok8/small-package.git
 - `firmware/`：完整构建后的固件输出目录，由脚本自动创建和刷新。
 - `wrt_core/build_container.sh`：容器内构建入口。
 - `wrt_core/update.sh`：源码更新、feeds 调整、软件包同步和补丁应用主流程。
-- `wrt_core/pre_clone_action.sh`：GitHub Actions 预克隆辅助脚本。
+- `wrt_core/ci/`：GitHub Actions 环境初始化与预克隆入口。
 - `wrt_core/compilecfg/`：设备构建元信息 `.ini`。
 - `wrt_core/deconfig/`：设备和共享默认配置 `.config`。
 - `wrt_core/deconfig/fragments/`：可组合配置片段。

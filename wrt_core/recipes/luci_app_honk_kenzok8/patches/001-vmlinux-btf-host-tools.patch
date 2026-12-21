@@ -1,0 +1,14 @@
+--- a/Makefile
++++ b/Makefile
+@@ -139,2 +139,3 @@
+-		$(BTF_KERNEL_MAKE_FLAGS) \
+-		KBUILD_HOSTLDFLAGS="$(KBUILD_HOSTLDFLAGS) -lz" \
++		$(BTF_KERNEL_MAKE_FLAGS) \
++		HOSTPKG_CONFIG="false" \
++		KBUILD_HOSTLDFLAGS="$(KBUILD_HOSTLDFLAGS) -lz" \
+@@ -145,2 +146,3 @@
+-		$(PKG_JOBS) \
+-		KBUILD_HOSTLDFLAGS="-L$(STAGING_DIR_HOST)/lib -lz" \
++		$(PKG_JOBS) \
++		HOSTPKG_CONFIG="false" \
++		KBUILD_HOSTLDFLAGS="-L$(STAGING_DIR_HOST)/lib -lz" \

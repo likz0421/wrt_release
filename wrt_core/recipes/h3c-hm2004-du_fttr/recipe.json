@@ -39,6 +39,12 @@
         "gitUrl": "https://github.com/qwe-qaq/luci-app.git",
         "branch": "main",
         "depth": 1
+      },
+      "fmcs-firmware": {
+        "gitUrl": "https://github.com/coolsnowwolf/packages.git",
+        "branch": "master",
+        "depth": 1,
+        "sparseRoot": "pon"
       }
     },
     "importPackages": [
@@ -48,7 +54,7 @@
         "packageName": "h3c-fmcs"
       },
       {
-        "source": "openwrt-fttr",
+        "source": "fmcs-firmware",
         "path": "h3c-fmcs-firmware",
         "packageName": "h3c-fmcs-firmware"
       },

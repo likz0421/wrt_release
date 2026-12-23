@@ -25,6 +25,11 @@
     "addFeeds": [],
     "removeFeeds": [],
     "importPackagesRegistry": {
+      "lede-package": {
+        "gitUrl": "https://github.com/coolsnowwolf/packages",
+        "branch": "master",
+        "depth": 1
+      },
       "openwrt-fttr": {
         "gitUrl": "https://github.com/LazuliKao/openwrt-fttr.git",
         "branch": "main",

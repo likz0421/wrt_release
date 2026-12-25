@@ -17,11 +17,16 @@ if [[ -f "$BUILD_DIR/include/rust-package.mk" ]]; then
             -e '/^PKG_BUILD_DEPENDS:=rust\/host$/d' \
             -e 's@^include $(TOPDIR)/feeds/packages/lang/rust/rust-package.mk$@include $(INCLUDE_DIR)/rust-package.mk@' \
             -e 's/$(RUST_ARCH_DEPENDS)/$(RUST_PKG_DEPENDS)/g' \
+            -e '/^CARGO_PKG_ARGS[[:space:]]*[:?+]*=/d' \
             "$makefile"
-        # This feed copies its local Cargo source without a vendor tarball.
-        # The main-tree Rust include otherwise forces Cargo offline.
-        if [[ "$pkg" == airoha-pon-daemons ]] && ! grep -q '^CARGO_PKG_ARGS[[:space:]]*[:?+]*=' "$makefile"; then
-            printf '\nCARGO_PKG_ARGS = --locked\n' >> "$makefile"
-        fi
+        # This feed copies local Cargo sources without a vendor tarball.
+        # Main-tree rust-package.mk forces --offline, and BuildPackage expands
+        # Build/Compile during $(eval ...) parse time. The override must therefore
+        # sit right after the include and BEFORE $(eval $(call BuildPackage,...)),
+        # not appended at EOF. Apply to both packages (neither ships a vendor dir).
+        sed -i \
+            '/^include \$(INCLUDE_DIR)\/rust-package\.mk$/a CARGO_PKG_ARGS = --locked' \
+            "$makefile"
+        echo "pon_userspace_rust_compat: patched $pkg (main-tree rust-package.mk, online cargo --locked)"
     done
 fi
